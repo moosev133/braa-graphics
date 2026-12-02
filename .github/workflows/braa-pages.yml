@@ -1,0 +1,37 @@
+name: Publish BRAA storefront
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - braa-storefront-pages.zip
+      - .github/workflows/braa-pages.yml
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: braa-github-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Extract storefront build
+        run: |
+          unzip -q braa-storefront-pages.zip -d storefront
+          test -s storefront/index.html
+          test -d storefront/assets
+          test -d storefront/images
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: storefront
+      - name: Deploy public storefront
+        id: deployment
+        uses: actions/deploy-pages@v4
